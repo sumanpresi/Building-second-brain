@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building a Second Brain - Interactive Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            background: white;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 1400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 3px solid #667eea;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #555;
+            min-width: 150px;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: -3px;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .concept-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-left: 5px solid #667eea;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .concept-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .concept-card h3 {
+            color: #1e3c72;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .concept-card h4 {
+            color: #2a5298;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+        }
+
+        .code-framework {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .framework-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .framework-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .framework-item h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .framework-item h4 {
+            color: #764ba2;
+            margin-bottom: 0.75rem;
+        }
+
+        .para-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .para-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .para-item h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .para-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .principles-list {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .principles-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e9ecef;
+            margin-left: 1.5rem;
+        }
+
+        .principles-list li:last-child {
+            border-bottom: none;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            margin: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #667eea;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 1rem;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+        }
+
+        .quote-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            font-style: italic;
+            font-size: 1.2rem;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .quote-box::before {
+            content: '"';
+            font-size: 4rem;
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            opacity: 0.3;
+        }
+
+        .action-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .action-steps li {
+            counter-increment: step-counter;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            padding-left: 4rem;
+        }
+
+        .action-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .key-insight {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 5px;
+        }
+
+        .key-insight strong {
+            color: #155724;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .benefit-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .benefit-card::before {
+            content: '✓';
+            display: block;
+            font-size: 2rem;
+            color: #28a745;
+            margin-bottom: 0.5rem;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 5px;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 5px solid #17a2b8;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                min-width: 100%;
+            }
+
+            .code-framework,
+            .para-grid,
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chapter-summary {
+            background: white;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chapter-summary h4 {
+            color: #1e3c72;
+            margin-bottom: 1rem;
+        }
+
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .habit-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .habit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .habit-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Building a Second Brain</h1>
+        <p>By Tiago Forte - Interactive Knowledge Dashboard</p>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="🔍 Search concepts, methods, or principles...">
+    </div>
+
+    <div class="container">
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab active" onclick="openTab(event, 'overview')">📖 Overview</button>
+                <button class="tab" onclick="openTab(event, 'code')">🔄 CODE Method</button>
+                <button class="tab" onclick="openTab(event, 'para')">📁 PARA System</button>
+                <button class="tab" onclick="openTab(event, 'principles')">💡 Key Principles</button>
+                <button class="tab" onclick="openTab(event, 'chapters')">📑 Chapter Summaries</button>
+                <button class="tab" onclick="openTab(event, 'habits')">🎯 Essential Habits</button>
+                <button class="tab" onclick="openTab(event, 'action')">🚀 Action Steps</button>
+            </div>
+
+            <div id="overview" class="tab-content active">
+                <h2 style="color: #1e3c72; margin-bottom: 1.5rem;">What is Building a Second Brain?</h2>
+                
+                <div class="quote-box">
+                    Your mind is for having ideas, not holding them.
+                    <div style="text-align: right; margin-top: 1rem; font-size: 1rem;">— David Allen</div>
+                </div>
+
+                <div class="concept-card">
+                    <h3>🧠 The Core Concept</h3>
+                    <p>Building a Second Brain is a methodology for saving and systematically reminding yourself of the ideas, inspirations, insights, and connections you've gained through your experience. It's a digital archive of your most valuable memories, ideas, and knowledge to help you do your job, run your business, and manage your life without having to keep every detail in your head.</p>
+                </div>
+
+                <div class="key-insight">
+                    <strong>The Problem It Solves:</strong>
+                    We're flooded with more information than ever before, consuming countless books, podcasts, articles, and videos. Yet we struggle to remember and apply what we've learned. Most content is consumed at the wrong time—it becomes relevant later, not immediately.
+                </div>
+
+                <h3 style="color: #1e3c72; margin: 2rem 0 1rem 0;">🎯 What You'll Achieve</h3>
+                
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <strong>Instant Recall</strong>
+                        <p>Find anything you've learned, touched, or thought about within seconds</p>
+                    </div>
+                    <div class="benefit-card">
+                        <strong>Consistent Progress</strong>
+                        <p>Organize knowledge to move projects forward more consistently</p>
+                    </div>
+                    <div class="benefit-card">
+                        <strong>Save Mental Energy</strong>
+                        <p>Save your best thinking so you don't have to do it again</p>
+                    </div>
+                    <div class="benefit-card">
+                        <strong>Pattern Recognition</strong>
+                        <p>Connect ideas across different areas of your life</p>
+                    </div>
+                    <div class="benefit-card">
+                        <strong>Confident Sharing</strong>
+                        <p>Share your work more confidently and with ease</p>
+                    </div>
+                    <div class="benefit-card">
+                        <strong>Peace of Mind</strong>
+                        <p>Turn work "off" knowing your system tracks all details</p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>📚 Other Names for This System:</strong>
+                    <ul style="margin-top: 0.5rem;">
+                        <li><strong>Zettelkasten</strong> - "Slip box" in German, coined by sociologist Niklas Luhmann</li>
+                        <li><strong>Memex</strong> - Invented by American inventor Vannevar Bush</li>
+                        <li><strong>Digital Garden</strong> - Named by online creator Anne-Laure Le Cunff</li>
+                        <li><strong>Personal Knowledge Management (PKM)</strong> - The academic field</li>
+                    </ul>
+                </div>
+
+                <div class="concept-card">
+                    <h3>🔑 The Foundation: Writing Things Down</h3>
+                    <p>Everything begins with the simple act of writing things down. By externalizing our thoughts and knowledge, we package information and send it through time to our future self. This cultivates a body of knowledge that is uniquely our own, ready when opportunities arise.</p>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>💡 Key Insight:</strong> Technology can enhance our cognitive abilities like a "bicycle for the mind"—once we learn to use it properly, it accelerates us toward our goals far faster than we could achieve alone.
+                </div>
+            </div>
+
+            <div id="code" class="tab-content">
+                <h2 style="color: #1e3c72; margin-bottom: 1.5rem;">The CODE Method</h2>
+                
+                <div class="quote-box">
+                    The CODE Method transforms how you process information—from passive consumption to active creation.
+                </div>
+
+                <div class="code-framework">
+                    <div class="framework-item">
+                        <h3>C</h3>
+                        <h4>Capture</h4>
+                        <p><strong>Keep What Resonates</strong></p>
+                        <p>Capture anything that surprises you, makes you think differently, or provides insight. Don't capture everything—only what resonates with you personally.</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Ideas and inspirations</li>
+                            <li>Useful knowledge</li>
+                            <li>Personal thoughts</li>
+                            <li>Resources you might need</li>
+                        </ul>
+                    </div>
+
+                    <div class="framework-item">
+                        <h3>O</h3>
+                        <h4>Organize</h4>
+                        <p><strong>Save for Actionability</strong></p>
+                        <p>Organize information based on when you'll use it, not where it came from. Use the PARA system to organize by projects and goals.</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Organize by action, not topic</li>
+                            <li>Make retrieval easy</li>
+                            <li>Focus on utility</li>
+                            <li>Think about future use</li>
+                        </ul>
+                    </div>
+
+                    <div class="framework-item">
+                        <h3>D</h3>
+                        <h4>Distill</h4>
+                        <p><strong>Find the Essence</strong></p>
+                        <p>Extract the core insights from information. Use Progressive Summarization to highlight key points in layers, making future retrieval lightning-fast.</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Highlight key passages</li>
+                            <li>Bold the highlights</li>
+                            <li>Create executive summaries</li>
+                            <li>Design for your future self</li>
+                        </ul>
+                    </div>
+
+                    <div class="framework-item">
+                        <h3>E</h3>
+                        <h4>Express</h4>
+                        <p><strong>Show Your Work</strong></p>
+                        <p>Share your knowledge by creating something new. The ultimate purpose of your Second Brain is to support your creative output and help you express your ideas.</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Create intermediate packets</li>
+                            <li>Ship consistently</li>
+                            <li>Build on past work</li>
+                            <li>Share generously</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="concept-card">
+                    <h3>🔄 The CODE Cycle</h3>
+                    <p>CODE is not a one-time process but a continuous cycle. As you create and share (Express), you generate new insights to Capture. As you Organize and Distill, you discover connections that spark new projects. The system becomes a living, evolving extension of your mind.</p>
+                </div>
+
+                <div class="key-insight">
+                    <strong>Progressive Summarization (Part of Distill):</strong>
+                    A layered approach to highlighting key information:
+                    <ol style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                        <li><strong>Layer 1:</strong> Original, full-length source material</li>
+                        <li><strong>Layer 2:</strong> Bold passages that resonate most</li>
+                        <li><strong>Layer 3:</strong> Highlight the boldest parts</li>
+                        <li><strong>Layer 4:</strong> Create an executive summary in your own words</li>
+                        <li><strong>Layer 5:</strong> Turn insights into something new (remix)</li>
+                    </ol>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Common Mistake:</strong> Don't try to organize everything perfectly upfront. Start with Capture, and let your organizational system emerge naturally based on what you actually use.
+                </div>
+            </div>
+
+            <div id="para" class="tab-content">
+                <h2 style="color: #1e3c72; margin-bottom: 1.5rem;">The PARA System</h2>
+                
+                <div class="concept-card">
+                    <h3>📊 PARA: Organize for Action</h3>
+                    <p>PARA is a universal organizational system that works across all your digital tools. It organizes information by actionability—how and when you plan to use it—rather than by category or source.</p>
+                </div>
+
+                <div class="para-grid">
+                    <div class="para-item">
+                        <h3>P</h3>
+                        <h4>Projects</h4>
+                        <p><strong>Definition:</strong> A series of tasks linked to a specific goal with a deadline.</p>
+                        <p style="margin-top: 1rem;"><strong>Examples:</strong></p>
+                        <ul style="margin-top: 0.5rem;">
+                            <li>Complete website redesign</li>
+                            <li>Finish Q2 report</li>
+                            <li>Plan summer vacation</li>
+                            <li>Launch new product</li>
+                        </ul>
+                        <p style="margin-top: 1rem;"><strong>Key Trait:</strong> Has a clear endpoint and deadline</p>
+                    </div>
+
+                    <div class="para-item">
+                        <h3>A</h3>
+                        <h4>Areas</h4>
+                        <p><strong>Definition:</strong> Spheres of activity with ongoing standards to maintain.</p>
+                        <p style="margin-top: 1rem;"><strong>Examples:</strong></p>
+                        <ul style="margin-top: 0.5rem;">
+                            <li>Health & fitness</li>
+                            <li>Finances</li>
+                            <li>Professional development</li>
+                            <li>Home maintenance</li>
+                        </ul>
+                        <p style="margin-top: 1rem;"><strong>Key Trait:</strong> Ongoing responsibilities without end dates</p>
+                    </div>
+
+                    <div class="para-item">
+                        <h3>R</h3>
+                        <h4>Resources</h4>
+                        <p><strong>Definition:</strong> Topics or themes of ongoing interest.</p>
+                        <p style="margin-top: 1rem;"><strong>Examples:</strong></p>
+                        <ul style="margin-top: 0.5rem;">
+                            <li>Geology research</li>
+                            <li>Project management</li>
+                            <li>Cooking recipes</li>
+                            <li>Machine learning</li>
+                        </ul>
+                        <p style="margin-top: 1rem;"><strong>Key Trait:</strong> May be useful in the future</p>
+                    </div>
+
+                    <div class="para-item">
+                        <h3>A</h3>
+                        <h4>Archives</h4>
+                        <p><strong>Definition:</strong> Inactive items from the other three categories.</p>
+                        <p style="margin-top: 1rem;"><strong>Examples:</strong></p>
+                        <ul style="margin-top: 0.5rem;">
+                            <li>Completed projects</li>
+                            <li>Areas no longer active</li>
+                            <li>Resources no longer relevant</li>
+                        </ul>
+                        <p style="margin-top: 1rem;"><strong>Key Trait:</strong> Inactive but preserved for reference</p>
+                    </div>
+                </div>
+
+                <div class="key-insight">
+                    <strong>🎯 The Power of PARA:</strong>
+                    <ul style="margin-top: 0.5rem;">
+                        <li><strong>Universal:</strong> Works across all platforms and tools (notes, files, emails, bookmarks)</li>
+                        <li><strong>Simple:</strong> Only four top-level categories to remember</li>
+                        <li><strong>Flexible:</strong> Projects flow into Areas and Archives as they evolve</li>
+                        <li><strong>Actionable:</strong> Organized by when and how you'll use information</li>
+                        <li><strong>Scalable:</strong> Grows with you without becoming overwhelming</li>
+                    </ul>
+                </div>
+
+                <div class="concept-card">
+                    <h3>🔄 How PARA Categories Flow</h3>
+                    <h4>Projects → Archives</h4>
+                    <p>When a project is complete, move it to Archives. This keeps your active workspace clean.</p>
+                    
+                    <h4>Areas → Projects</h4>
+                    <p>Areas generate new projects. "Health" (Area) might spawn "Run a 5K" (Project).</p>
+                    
+                    <h4>Resources → Projects/Areas</h4>
+                    <p>Resources inform your active work. A Resource on "Data Visualization" supports relevant Projects or Areas.</p>
+                    
+                    <h4>Everything → Archives</h4>
+                    <p>Anything inactive moves to Archives for future reference.</p>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Pro Tip:</strong> Start with Projects—the most active category. Let Areas and Resources emerge naturally as you work. Don't overthink the organization upfront; PARA is designed to evolve with your needs.
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Avoid This Mistake:</strong> Don't create elaborate folder hierarchies within PARA. Keep it simple with these four top-level categories. Add subfolders only when absolutely necessary for specific projects.
+                </div>
+            </div>
+
+            <div id="principles" class="tab-content">
+                <h2 style="color: #1e3c72; margin-bottom: 1.5rem;">Key Principles & Concepts</h2>
+
+                <div class="concept-card">
+                    <h3>🎯 Core Principles</h3>
+                    
+                    <h4>1. Capture with Intention</h4>
+                    <p>Don't capture everything—capture what resonates. Ask: "Does this inspire me? Does it make me think differently? Will I use this?" Quality over quantity.</p>
+                    
+                    <h4>2. Organize for Action, Not Perfection</h4>
+                    <p>Your Second Brain should be organized based on when and how you'll use information, not perfectly categorized by subject. Think utility, not library science.</p>
+                    
+                    <h4>3. Distill for Your Future Self</h4>
+                    <p>When you distill notes, you're doing a favor for your future self. Highlight and summarize so future-you can quickly grasp the essence without re-reading everything.</p>
+                    
+                    <h4>4. Express to Learn</h4>
+                    <p>The ultimate test of understanding is creation. Express your ideas in some tangible form—writing, speaking, building—to truly internalize and develop them.</p>
+                    
+                    <h4>5. Start Small, Think Big</h4>
+                    <p>Begin with one note, one highlight, one capture. Your Second Brain compounds over time. Small, consistent actions lead to significant results.</p>
+                </div>
+
+                <div class="key-insight">
+                    <strong>📦 Intermediate Packets:</strong>
+                    Break down your work into reusable components—paragraphs, diagrams, code snippets, research findings. These "packets" can be reassembled into different projects, dramatically increasing your creative productivity.
+                </div>
+
+                <div class="concept-card">
+                    <h3>🔍 12 Favorite Problems (Feynman Technique)</h3>
+                    <p>Inspired by physicist Richard Feynman, maintain a list of 12 open questions or challenges that fascinate you. Use these as filters for what to capture—if something relates to one of your favorite problems, it's worth saving.</p>
+                    
+                    <div class="highlight-box" style="margin-top: 1rem;">
+                        <strong>Examples of Favorite Problems:</strong>
+                        <ul>
+                            <li>How can I make geology more accessible to the public?</li>
+                            <li>What makes some organizations more innovative than others?</li>
+                            <li>How can I balance productivity with mental well-being?</li>
+                            <li>What patterns exist in successful mineral exploration?</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="concept-card">
+                    <h3>⚡ Just-In-Time Project Management</h3>
+                    <p>Don't organize all your notes upfront. Instead, organize them "just in time"—when you actually need them for a project. This saves time and ensures your organizational system reflects real needs, not imagined ones.</p>
+                </div>
+
+                <div class="concept-card">
+                    <h3>🎨 Divergence and Convergence</h3>
+                    <h4>Divergence (Opening)</h4>
+                    <p>Explore broadly, capture widely, consider many perspectives. This is your research and ideation phase.</p>
+                    
+                    <h4>Convergence (Closing)</h4>
+                    <p>Narrow down, make decisions, commit to a direction. This is your execution and shipping phase.</p>
+                    
+                    <p style="margin-top: 1rem;">Creative work alternates between these two modes. Your Second Brain supports both—storing diverse ideas during divergence and helping you focus during convergence.</p>
+                </div>
+
+                <div class="principles-list">
+                    <h3 style="margin-bottom: 1rem;">🌟 Additional Key Concepts</h3>
+                    <ul>
+                        <li><strong>Cathedral Effect:</strong> Use environmental cues (dedicated workspace, time blocks) to trigger creative states</li>
+                        <li><strong>Slow Burns:</strong> Some ideas need time to develop. Your Second Brain preserves them until they're ready</li>
+                        <li><strong>Archipelago of Ideas:</strong> Start with islands of content, then build bridges between them</li>
+                        <li><strong>Hemingway Bridge:</strong> End work sessions mid-thought so you know exactly where to resume</li>
+                        <li><strong>The Three Stages of Idea Development:</strong> Remember → Connect → Create</li>
+                        <li><strong>Digital Commonplace Book:</strong> Your Second Brain is a modern version of this Renaissance practice</li>
+                    </ul>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Avoiding Information Hoarding:</strong>
+                    The goal isn't to capture everything, but to capture selectively and use actively. Your Second Brain should fuel creation, not become a digital storage unit of unused information.
+                </div>
+            </div>
+
+            <div id="chapters" class="tab-content">
+                <h2 style="color: #1e3c72; margin-bottom: 1.5rem;">Chapter Summaries</h2>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h3>Introduction: The Promise of a Second Brain</h3>
+                        <p><strong>Key Message:</strong> We're drowning in information but starving for wisdom. A Second Brain helps you capture, organize, and use knowledge effectively.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Main Point:</strong> Information is most valuable when consumed "just in time" for when you need it, not just when you encounter it.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>Chapter 1: Where It All Started</h3>
+                        <p><strong>Personal Story:</strong> Tiago's journey with a mysterious chronic throat condition led him to take control of his health information by creating his first "Second Brain."</p>
+                        <p style="margin-top: 0.5rem;"><strong>Lesson:</strong> Writing things down transforms passive information consumption into active problem-solving.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>Chapter 2: What Is a Second Brain?</h3>
+                        <p><strong>Definition:</strong> A personal system for knowledge management that extends your biological memory using digital tools.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Benefits:</strong> Makes you more creative, helps you connect ideas, reduces stress, and supports consistent execution.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>Chapter 3: How a Second Brain Works</h3>
+                        <p><strong>Overview:</strong> Introduction to the CODE method and how it transforms information processing from linear to non-linear, creative work.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Key Insight:</strong> Your Second Brain grows more valuable over time through network effects—each note added increases the value of all other notes.</p>
+                    </div>
+                </div>
+
+                <div class="chapter-summary">
+                    <h4>Part 2: The Method (Chapters 4-7)</h4>
+                    <p>These chapters dive deep into each component of CODE:</p>
+                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                        <li><strong>Chapter 4 - Capture:</strong> Learn what to capture, when to capture, and how to avoid overwhelm</li>
+                        <li><strong>Chapter 5 - Organize:</strong> Master the PARA system for organizing by actionability</li>
+                        <li><strong>Chapter 6 - Distill:</strong> Use Progressive Summarization to extract essence efficiently</li>
+                        <li><strong>Chapter 7 - Express:</strong> Turn accumulated knowledge into creative output</li>
+                    </ul>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h3>Chapter 8: The Art of Creative Execution</h3>
+                        <p><strong>Focus:</strong> How to use your Second Brain to actually ship creative work, not just collect ideas.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Key Techniques:</strong> Intermediate Packets, Archipelago of Ideas, Hemingway Bridge, Dial Down the Scope.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>Chapter 9: The Essential Habits of Digital Organizers</h3>
+                        <p><strong>Three Habits:</strong> Project Checklists, Weekly Reviews, and Monthly Reviews to maintain your Second Brain.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Regular maintenance keeps your system clean, relevant, and useful.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>Chapter 10: The Path of Self-Expression</h3>
+                        <p><strong>Philosophy:</strong> A Second Brain isn't just about productivity—it's about developing and sharing your unique voice and perspective.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Ultimate Goal:</strong> Use your accumulated knowledge to contribute something meaningful to the world.</p>
+                    </div>
+                </div>
+
+                <div class="key-insight">
+                    <strong>Book Structure Overview:</strong>
+                    <ul style="margin-top: 0.5rem;">
+                        <li><strong>Part 1 (Chapters 1-3):</strong> Foundation—Why and what</li>
+                        <li><strong>Part 2 (Chapters 4-7):</strong> The Method—The CODE system in detail</li>
+                        <li><strong>Part 3 (Chapters 8-10):</strong> The Shift—Making it work and maintaining it</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="habits" class="tab-content">
+                <h2 style="color: #1e3c72; margin-bottom: 1.5rem;">Essential Habits for Digital Organizers</h2>
+
+                <div class="quote-box">
+                    Your Second Brain is only as valuable as the habits you build around maintaining and using it.
+                </div>
+
+                <div class="habits-grid">
+                    <div class="habit-card">
+                        <h3>📋 Project Kickoff Checklist</h3>
+                        <p><strong>When:</strong> At the start of every new project</p>
+                        <p><strong>Purpose:</strong> Set up your project for success from day one</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Create a project folder in PARA</li>
+                            <li>Define project goal and success criteria</li>
+                            <li>Gather existing relevant notes</li>
+                            <li>Set key milestones and deadlines</li>
+                            <li>Identify stakeholders and collaborators</li>
+                        </ul>
+                    </div>
+
+                    <div class="habit-card">
+                        <h3>📋 Project Completion Checklist</h3>
+                        <p><strong>When:</strong> When finishing any project</p>
+                        <p><strong>Purpose:</strong> Capture learnings and clean up</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Document key outcomes and results</li>
+                            <li>Note what worked and what didn't</li>
+                            <li>Extract reusable Intermediate Packets</li>
+                            <li>Move project to Archives</li>
+                            <li>Update any related Resources</li>
+                        </ul>
+                    </div>
+
+                    <div class="habit-card">
+                        <h3>📅 Weekly Review</h3>
+                        <p><strong>When:</strong> Same day/time each week (30-60 minutes)</p>
+                        <p><strong>Purpose:</strong> Stay current and aligned with priorities</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Clear email inbox (process to zero)</li>
+                            <li>Check calendar for the week ahead</li>
+                            <li>Review and update active Projects</li>
+                            <li>Process captured notes from past week</li>
+                            <li>Ensure important items are actionable</li>
+                        </ul>
+                    </div>
+
+                    <div class="habit-card">
+                        <h3>📅 Monthly Review</h3>
+                        <p><strong>When:</strong> Last day of each month (1-2 hours)</p>
+                        <p><strong>Purpose:</strong> Maintain system health and alignment</p>
+                        <ul style="margin-top: 1rem;">
+                            <li>Review all active Projects—archive completed ones</li>
+                            <li>Review Areas—update standards and goals</li>
+                            <li>Review Resources—prune irrelevant ones</li>
+                            <li>Revisit your 12 Favorite Problems</li>
+                            <li>Celebrate wins and adjust course</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="concept-card">
+                    <h3>🌱 Habits for Daily Practice</h3>
+                    <h4>1. Capture Immediately</h4>
+                    <p>When something resonates, capture it right away before it slips away. Use whatever tool is most convenient in that moment.</p>
+                    
+                    <h4>2. Process Regularly</h4>
+                    <p>Set aside 10-15 minutes daily to process your capture inbox. Don't let it pile up.</p>
+                    
+                    <h4>3. Link as You Go</h4>
+                    <p>When adding new notes, spend a moment connecting them to existing notes. These links compound in value.</p>
+                    
+                    <h4>4. Work from Your Second Brain</h4>
+                    <p>Start each work session by reviewing relevant notes from your Second Brain, not by searching the web or starting from scratch.</p>
+                    
+                    <h4>5. End with the Hemingway Bridge</h4>
+                    <p>Stop work mid-sentence or mid-thought, leaving a clear trail for where to resume. This makes starting easier next time.</p>
+                </div>
+
+                <div class="key-insight">
+                    <strong>🎯 The Maintenance Mindset:</strong>
+                    Your Second Brain is a garden, not a garage. It needs regular tending, pruning, and cultivation. The goal isn't perfection—it's keeping the system flowing and useful. A slightly messy but actively-used Second Brain is infinitely more valuable than a perfectly organized but neglected one.
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Avoid Over-Maintenance:</strong>
+                    Don't spend more time organizing than creating. If you find yourself constantly reorganizing without shipping work, dial back the maintenance and increase the expression. The purpose is output, not organization for its own sake.
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Start Small:</strong>
+                    If you're new to Second Brain habits, start with just the Weekly Review. Once that becomes natural (after 4-6 weeks), add the Monthly Review. Master these before worrying about elaborate daily rituals.
+                </div>
+            </div>
+
+            <div id="action" class="tab-content">
+                <h2 style="color: #1e3c72; margin-bottom: 1.5rem;">🚀 Getting Started: Action Steps</h2>
+
+                <div class="quote-box">
+                    The best Second Brain is the one you actually use. Start simple, start today.
+                </div>
+
+                <h3 style="color: #2a5298; margin: 2rem 0 1rem 0;">Week 1: Foundation</h3>
+                <ul class="action-steps">
+                    <li>
+                        <strong>Choose Your Tool</strong>
+                        <p>Select one note-taking app to be your Second Brain (Notion, Evernote, Obsidian, Roam, OneNote, Apple Notes, etc.). Don't overthink this—you can always migrate later.</p>
+                    </li>
+                    <li>
+                        <strong>Set Up PARA</strong>
+                        <p>Create four top-level folders: Projects, Areas, Resources, Archives. That's it—don't add subfolders yet.</p>
+                    </li>
+                    <li>
+                        <strong>Start Capturing</strong>
+                        <p>For one week, capture anything that resonates. Don't worry about organizing yet. Just practice the habit of writing things down.</p>
+                    </li>
+                </ul>
+
+                <h3 style="color: #2a5298; margin: 2rem 0 1rem 0;">Week 2: Organization</h3>
+                <ul class="action-steps">
+                    <li>
+                        <strong>Identify Your Projects</strong>
+                        <p>List 3-5 active projects with clear goals and deadlines. Create a folder for each in your Projects section.</p>
+                    </li>
+                    <li>
+                        <strong>Move Captured Notes</strong>
+                        <p>Take the notes you captured in Week 1 and organize them into Projects, Areas, or Resources based on where you'll use them.</p>
+                    </li>
+                    <li>
+                        <strong>First Weekly Review</strong>
+                        <p>Schedule 30 minutes at the end of the week to review your Projects and process any new captures.</p>
+                    </li>
+                </ul>
+
+                <h3 style="color: #2a5298; margin: 2rem 0 1rem 0;">Week 3: Distillation</h3>
+                <ul class="action-steps">
+                    <li>
+                        <strong>Practice Progressive Summarization</strong>
+                        <p>Choose 3-5 important notes. Bold the key sentences. Then highlight the most important bold parts. Add a brief summary at the top.</p>
+                    </li>
+                    <li>
+                        <strong>Create Your First Intermediate Packet</strong>
+                        <p>Extract one reusable component from your notes—a diagram, outline, or key insight—that could be used in multiple projects.</p>
+                    </li>
+                </ul>
+
+                <h3 style="color: #2a5298; margin: 2rem 0 1rem 0;">Week 4: Expression</h3>
+                <ul class="action-steps">
+                    <li>
+                        <strong>Ship Something Small</strong>
+                        <p>Use your Second Brain to create and share something: a short article, presentation, email newsletter, or project proposal. Focus on done, not perfect.</p>
+                    </li>
+                    <li>
+                        <strong>Reflect and Adjust</strong>
+                        <p>After shipping, capture what you learned. What worked? What didn't? Update your system accordingly.</p>
+                    </li>
+                </ul>
+
+                <div class="concept-card" style="margin-top: 2rem;">
+                    <h3>🎯 Advanced Practices (After First Month)</h3>
+                    
+                    <h4>Define Your 12 Favorite Problems</h4>
+                    <p>Write down 12 open questions or challenges that fascinate you. Use these as filters for what to capture.</p>
+                    
+                    <h4>Set Up Monthly Reviews</h4>
+                    <p>Add a monthly maintenance session to review all PARA categories and prune what's no longer relevant.</p>
+                    
+                    <h4>Develop Your Own Workflow</h4>
+                    <p>Customize CODE and PARA to fit your unique needs. The system should serve you, not constrain you.</p>
+                    
+                    <h4>Connect Your Notes</h4>
+                    <p>Start linking related notes together. Look for patterns and emerging themes across different areas.</p>
+                    
+                    <h4>Share Your Knowledge</h4>
+                    <p>Regularly create and ship content based on your Second Brain. This completes the learning cycle.</p>
+                </div>
+
+                <div class="key-insight">
+                    <strong>🌟 Success Metrics:</strong>
+                    You'll know your Second Brain is working when:
+                    <ul style="margin-top: 0.5rem;">
+                        <li>You can find information you saved months ago within seconds</li>
+                        <li>You're shipping creative work more consistently</li>
+                        <li>You feel less mental stress from trying to remember everything</li>
+                        <li>You're making unexpected connections between different areas of knowledge</li>
+                        <li>Starting new projects feels easier because you have existing building blocks</li>
+                        <li>You're less anxious about forgetting important information</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <strong>📚 Recommended Reading Order:</strong>
+                    <ol style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                        <li>Read Introduction and Chapter 1 to understand the "why"</li>
+                        <li>Skim Chapters 2-3 for overview of CODE and Second Brain concept</li>
+                        <li>Implement Chapter 5 (Organize/PARA) first—set up your structure</li>
+                        <li>Practice Chapter 4 (Capture) daily for a week</li>
+                        <li>Learn Chapter 6 (Distill) after you have content to work with</li>
+                        <li>Master Chapter 7 (Express) by actually creating and shipping</li>
+                        <li>Use Chapter 9 (Habits) to maintain momentum</li>
+                    </ol>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Common Pitfalls to Avoid:</strong>
+                    <ul style="margin-top: 0.5rem;">
+                        <li><strong>Perfectionism:</strong> Don't wait for the perfect system. Start messy and refine over time.</li>
+                        <li><strong>Tool Obsession:</strong> The tool matters less than the practice. Pick one and stick with it.</li>
+                        <li><strong>Over-Capturing:</strong> Capture selectively. If everything is important, nothing is.</li>
+                        <li><strong>Under-Expressing:</strong> A Second Brain full of notes you never use is just digital hoarding.</li>
+                        <li><strong>Isolation:</strong> Don't treat your Second Brain as a secret vault. Share your insights.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            const tabs = document.getElementsByClassName('tab');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const allContent = document.querySelectorAll('.concept-card, .framework-item, .para-item, .habit-card, .timeline-item, .chapter-summary, .key-insight, .principles-list li');
+            
+            if (searchTerm === '') {
+                allContent.forEach(item => {
+                    item.style.display = '';
+                    item.style.backgroundColor = '';
+                });
+                return;
+            }
+            
+            allContent.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    item.style.display = '';
+                    item.style.backgroundColor = '#fff9c4';
+                    item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Reset search highlighting when clicking tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.getElementById('searchInput').value = '';
+                const allContent = document.querySelectorAll('.concept-card, .framework-item, .para-item, .habit-card, .timeline-item, .chapter-summary');
+                allContent.forEach(item => {
+                    item.style.display = '';
+                    item.style.backgroundColor = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
